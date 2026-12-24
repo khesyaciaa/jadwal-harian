@@ -2,7 +2,8 @@
     $typeColors = ['todo' => 'border-emerald-200 bg-emerald-50 text-emerald-900', 'event' => 'border-orange-200 bg-orange-50 text-orange-950', 'reminder' => 'border-sky-200 bg-sky-50 text-sky-950'];
     $typeIcons = ['event' => '◷', 'reminder' => '♧'];
 @endphp
-<section class="overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-sm">
+@include('components.timeline-day', ['dayItems' => $timelineSchedulesByDay->get($selectedDate->toDateString(), [])])
+<section class="hidden overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-sm md:block">
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-5 sm:px-7">
         <div>
             <p class="text-xs font-semibold uppercase tracking-[.16em] text-slate-400">Rencana minggu ini</p>

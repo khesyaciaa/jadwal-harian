@@ -49,6 +49,27 @@ class ScheduleTest extends TestCase
             ->assertSee('11 PM');
     }
 
+    public function test_mobile_timeline_shows_the_selected_day_and_day_navigation(): void
+    {
+        Schedule::create([
+            'title' => 'Selected day task',
+            'type' => 'todo',
+            'date' => '2026-12-24',
+            'start_time' => '09:00',
+            'end_time' => '10:00',
+        ]);
+
+        $this->get('/?date=2026-12-24')
+            ->assertOk()
+            ->assertSee('<section id="mobile-day-timeline"', false)
+            ->assertSee('Agenda harian')
+            ->assertSee('00:00')
+            ->assertSee('23:00')
+            ->assertSee('Selected day task')
+            ->assertSee('aria-label="Hari sebelumnya"', false)
+            ->assertSee('aria-label="Hari berikutnya"', false);
+    }
+
     public function test_timeline_card_height_matches_schedule_duration(): void
     {
         Schedule::create([

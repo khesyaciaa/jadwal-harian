@@ -50,7 +50,7 @@
                 <h2 id="pinned-heading" class="font-display text-lg font-bold text-slate-800">Disematkan</h2>
                 <span class="text-xs font-semibold text-slate-400">{{ $pinnedNotes->count() }}</span>
             </div>
-            <div class="grid gap-3 md:grid-cols-2">
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
                 @foreach ($pinnedNotes as $note)
                     @include('components.note-card', ['note' => $note])
                 @endforeach
@@ -61,7 +61,7 @@
     @forelse ($notesByMonth as $month => $notes)
         <section class="mb-8" aria-labelledby="month-{{ $loop->index }}">
             <h2 id="month-{{ $loop->index }}" class="mb-3 font-display text-lg font-bold text-slate-800">{{ $month }}</h2>
-            <div class="grid gap-3 md:grid-cols-2">
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
                 @foreach ($notes as $note)
                     @include('components.note-card', ['note' => $note])
                 @endforeach

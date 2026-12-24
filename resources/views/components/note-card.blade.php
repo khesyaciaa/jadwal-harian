@@ -1,5 +1,5 @@
-<article class="group relative rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-md sm:p-5">
-    <a href="{{ route('notes.edit', $note) }}" class="block pr-16" aria-label="Buka catatan {{ $note->title ?: 'Tanpa judul' }}">
+<article class="group relative min-w-0 rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-md sm:p-5">
+    <a href="{{ route('notes.edit', $note) }}" class="block min-w-0 pr-16" aria-label="Buka catatan {{ $note->title ?: 'Tanpa judul' }}">
         <div class="mb-2 flex items-center gap-2">
             @if ($note->is_pinned)
                 <span class="inline-flex items-center gap-1 rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-bold text-violet-700">
@@ -9,7 +9,7 @@
             <span class="text-[11px] font-medium text-slate-400">{{ $note->updated_at->translatedFormat('d M Y') }}</span>
         </div>
         <h3 class="truncate font-display text-base font-bold text-slate-900 group-hover:text-violet-700">{{ $note->title ?: 'Tanpa judul' }}</h3>
-        <p class="mt-1.5 line-clamp-3 whitespace-pre-line break-words text-sm leading-relaxed text-slate-500">{{ \Illuminate\Support\Str::limit(trim(strip_tags($note->content)), 180) ?: 'Belum ada isi catatan.' }}</p>
+        <p class="note-preview mt-1.5 line-clamp-3 whitespace-pre-line break-words text-sm leading-relaxed text-slate-500">{{ \Illuminate\Support\Str::limit(trim(strip_tags($note->content)), 180) ?: 'Belum ada isi catatan.' }}</p>
     </a>
     <div class="absolute right-3 top-3 flex items-center gap-1">
         <form method="POST" action="{{ route('notes.pin', $note) }}">
