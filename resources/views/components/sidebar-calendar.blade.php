@@ -1,17 +1,30 @@
 @php
     $calendarOffset = $calendarMonth->dayOfWeek;
     $calendarDays = range(1, $calendarMonth->daysInMonth);
+    $calendarNavigation = ['view' => $filters['view'], 'type' => $filters['type'], 'sort' => $filters['sort'], 'direction' => $filters['direction']];
+    $previousMonth = $selectedDate->copy()->subMonthNoOverflow();
+    $nextMonth = $selectedDate->copy()->addMonthNoOverflow();
+    $previousYear = $selectedDate->copy()->subYearNoOverflow();
+    $nextYear = $selectedDate->copy()->addYearNoOverflow();
 @endphp
 <section class="rounded-3xl border border-slate-200/70 bg-white p-5 shadow-sm sm:p-6">
-    <div class="mb-5 flex items-center justify-between">
-        <div>
+    <div class="mb-5">
+        <div class="flex items-center justify-between">
             <p class="text-xs font-semibold uppercase tracking-[.16em] text-slate-400">Kalender</p>
-            <h2 class="mt-1 font-display text-lg font-bold text-slate-900">{{ $filters['view'] === 'week' ? $weekStart->translatedFormat('d M') . ' – ' . $weekStart->copy()->endOfWeek(Carbon\Carbon::SATURDAY)->translatedFormat('d M Y') : $calendarMonth->translatedFormat('F Y') }}</h2>
+            <div class="flex rounded-xl bg-slate-50 p-1">
+                @foreach (['month' => 'Bulan', 'week' => 'Minggu'] as $view => $label)
+                    <a href="{{ route('schedules.index', array_merge($calendarNavigation, ['date' => $selectedDate->toDateString(), 'view' => $view])) }}" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold transition {{ $filters['view'] === $view ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-700' }}">{{ $label }}</a>
+                @endforeach
+            </div>
         </div>
-        <div class="flex rounded-xl bg-slate-50 p-1">
-            @foreach (['month' => 'Bulan', 'week' => 'Minggu'] as $view => $label)
-                <a href="{{ route('schedules.index', ['date' => $selectedDate->toDateString(), 'view' => $view, 'type' => $filters['type'], 'sort' => $filters['sort'], 'direction' => $filters['direction']]) }}" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold transition {{ $filters['view'] === $view ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-700' }}">{{ $label }}</a>
-            @endforeach
+        <div class="mt-2 flex items-center justify-between gap-2">
+            <h2 class="font-display text-lg font-bold text-slate-900">{{ $filters['view'] === 'week' ? $weekStart->translatedFormat('d M') . ' – ' . $weekStart->copy()->endOfWeek(Carbon\Carbon::SATURDAY)->translatedFormat('d M Y') : $calendarMonth->translatedFormat('F Y') }}</h2>
+            <div class="flex shrink-0 items-center gap-0.5">
+                <a href="{{ route('schedules.index', array_merge($calendarNavigation, ['date' => $previousYear->toDateString()])) }}" class="grid size-7 place-items-center rounded-lg text-slate-500 transition hover:bg-violet-50 hover:text-violet-700" aria-label="Tahun sebelumnya" title="Tahun sebelumnya">«</a>
+                <a href="{{ route('schedules.index', array_merge($calendarNavigation, ['date' => $previousMonth->toDateString()])) }}" class="grid size-7 place-items-center rounded-lg text-slate-500 transition hover:bg-violet-50 hover:text-violet-700" aria-label="Bulan sebelumnya" title="Bulan sebelumnya">‹</a>
+                <a href="{{ route('schedules.index', array_merge($calendarNavigation, ['date' => $nextMonth->toDateString()])) }}" class="grid size-7 place-items-center rounded-lg text-slate-500 transition hover:bg-violet-50 hover:text-violet-700" aria-label="Bulan berikutnya" title="Bulan berikutnya">›</a>
+                <a href="{{ route('schedules.index', array_merge($calendarNavigation, ['date' => $nextYear->toDateString()])) }}" class="grid size-7 place-items-center rounded-lg text-slate-500 transition hover:bg-violet-50 hover:text-violet-700" aria-label="Tahun berikutnya" title="Tahun berikutnya">»</a>
+            </div>
         </div>
     </div>
 

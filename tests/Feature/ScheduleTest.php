@@ -40,6 +40,20 @@ class ScheduleTest extends TestCase
             ->assertDontSee('Different day task');
     }
 
+    public function test_calendar_has_month_and_year_navigation_controls(): void
+    {
+        $this->get('/?date=2026-12-31&view=month')
+            ->assertOk()
+            ->assertSee('aria-label="Bulan sebelumnya"', false)
+            ->assertSee('aria-label="Bulan berikutnya"', false)
+            ->assertSee('aria-label="Tahun sebelumnya"', false)
+            ->assertSee('aria-label="Tahun berikutnya"', false)
+            ->assertSee('date=2026-11-30', false)
+            ->assertSee('date=2027-01-31', false)
+            ->assertSee('date=2025-12-31', false)
+            ->assertSee('date=2027-12-31', false);
+    }
+
     public function test_week_timeline_covers_midnight_through_eleven_pm(): void
     {
         $this->get('/?date=2026-12-24')

@@ -11,12 +11,12 @@
             </div>
         @endif
 
-        <div class="mb-5 flex gap-2 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-slate-200/70 md:hidden" role="tablist" aria-label="Tampilan jadwal" x-data="{ mobileTab: 'timeline' }" @mobile-tab.window="mobileTab = $event.detail">
+        <div class="mb-5 flex gap-2 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-slate-200/70 md:hidden" role="tablist" aria-label="Tampilan jadwal" x-data="{ mobileTab: localStorage.getItem('daylight-mobile-tab') || 'timeline' }" @mobile-tab.window="mobileTab = $event.detail; localStorage.setItem('daylight-mobile-tab', mobileTab)">
             <button type="button" role="tab" :aria-selected="mobileTab === 'calendar'" class="flex-1 rounded-xl px-3 py-2.5 text-sm font-semibold transition" :class="mobileTab === 'calendar' ? 'bg-slate-900 text-white' : 'text-slate-500'" @click="$dispatch('mobile-tab', 'calendar')">Agenda</button>
             <button type="button" role="tab" :aria-selected="mobileTab === 'timeline'" class="flex-1 rounded-xl px-3 py-2.5 text-sm font-semibold transition" :class="mobileTab === 'timeline' ? 'bg-slate-900 text-white' : 'text-slate-500'" @click="$dispatch('mobile-tab', 'timeline')">Timeline</button>
         </div>
 
-        <div class="grid items-start gap-6 lg:grid-cols-[310px_minmax(0,1fr)] xl:gap-8" x-data="{ mobileTab: 'timeline' }" @mobile-tab.window="mobileTab = $event.detail">
+        <div class="grid items-start gap-6 lg:grid-cols-[310px_minmax(0,1fr)] xl:gap-8" x-data="{ mobileTab: localStorage.getItem('daylight-mobile-tab') || 'timeline' }" @mobile-tab.window="mobileTab = $event.detail; localStorage.setItem('daylight-mobile-tab', mobileTab)">
             <aside class="space-y-5" :class="mobileTab === 'calendar' ? '' : 'hidden lg:block'">
                 @include('components.sidebar-calendar')
                 @include('components.agenda-list')
