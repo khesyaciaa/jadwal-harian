@@ -15,6 +15,10 @@
     </a>
 
     <div class="flex items-center gap-2 sm:gap-3">
+        <a href="{{ route('notes.index') }}" class="inline-flex h-11 items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 shadow-sm transition hover:border-violet-200 hover:text-violet-700 sm:text-sm" aria-label="Buka halaman catatan">
+            <svg viewBox="0 0 20 20" class="size-5" fill="none" aria-hidden="true"><path d="M6 3.5h8l2.5 2.5v10H5.5v-11A1.5 1.5 0 0 1 7 3.5ZM13.5 4v3h3M8 10h6m-6 3h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Catatan</span>
+        </a>
         <div class="hidden items-center gap-1 rounded-2xl border border-slate-200/80 bg-white p-1 shadow-sm sm:flex">
             <a href="{{ route('schedules.index', array_merge($navigationQuery, ['date' => $previousDate->toDateString()])) }}" class="grid size-9 place-items-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-900" aria-label="Periode sebelumnya">
                 <svg viewBox="0 0 20 20" class="size-4" fill="none" aria-hidden="true"><path d="m12.5 4.5-5 5.5 5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>

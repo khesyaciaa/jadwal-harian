@@ -65,6 +65,30 @@ class ScheduleTest extends TestCase
             ->assertSee('13:00–17:00');
     }
 
+    public function test_timeline_shows_completion_and_notes_in_schedule_card(): void
+    {
+        $notes = 'Prepare the project materials.';
+        $schedule = Schedule::create([
+            'title' => 'Project work',
+            'type' => 'todo',
+            'date' => '2026-12-24',
+            'start_time' => '13:00',
+            'end_time' => '17:00',
+            'notes' => $notes,
+        ]);
+
+        $this->get('/?date=2026-12-24')
+            ->assertOk()
+            ->assertSee('<p class="mt-1.5 line-clamp-3 whitespace-pre-line break-words rounded-lg bg-white/70 px-1.5 py-1 text-[9px] leading-snug opacity-80">'.$notes.'</p>', false)
+            ->assertDontSee('aria-label="Selesai"', false);
+
+        $schedule->update(['is_completed' => true]);
+
+        $this->get('/?date=2026-12-24')
+            ->assertOk()
+            ->assertSee('aria-label="Selesai"', false);
+    }
+
     public function test_short_timeline_cards_show_the_time_range_for_each_schedule_type(): void
     {
         foreach ([

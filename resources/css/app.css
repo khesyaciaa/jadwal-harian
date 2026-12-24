@@ -13,3 +13,62 @@
 [x-cloak] {
     display: none !important;
 }
+
+.note-editor:empty::before {
+    color: #cbd5e1;
+    content: attr(data-placeholder);
+    pointer-events: none;
+}
+
+.note-editor h1 {
+    font-size: 1.875rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.note-editor h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.note-editor h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.note-editor h4 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.note-editor ul {
+    list-style: disc;
+    padding-left: 1.5rem;
+}
+
+.note-editor ol {
+    list-style: decimal;
+    padding-left: 1.5rem;
+}
+
+.note-editor blockquote {
+    border-left: 3px solid #c4b5fd;
+    color: #64748b;
+    margin: 0.75rem 0;
+    padding-left: 1rem;
+}
+
+.note-editor [style*='text-align: center'] {
+    text-align: center;
+}
+
+.note-editor [style*='text-align: right'] {
+    text-align: right;
+}
+
+.note-editor [style*='text-align: justify'] {
+    text-align: justify;
+}

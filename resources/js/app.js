@@ -1,5 +1,18 @@
 import './bootstrap';
 
+window.noteEditor = function noteEditor() {
+    return {
+        sync() {
+            this.$refs.content.value = this.$refs.editor.innerHTML;
+        },
+        format(command, value = null) {
+            this.$refs.editor.focus();
+            document.execCommand(command, false, value);
+            this.sync();
+        },
+    };
+};
+
 window.scheduleModal = function scheduleModal(options = {}) {
     const endpoint = options.endpoint || '/schedules';
     const modal = {

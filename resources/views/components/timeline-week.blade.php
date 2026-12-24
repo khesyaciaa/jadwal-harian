@@ -1,6 +1,6 @@
 @php
     $typeColors = ['todo' => 'border-emerald-200 bg-emerald-50 text-emerald-900', 'event' => 'border-orange-200 bg-orange-50 text-orange-950', 'reminder' => 'border-sky-200 bg-sky-50 text-sky-950'];
-    $typeIcons = ['todo' => '✓', 'event' => '◷', 'reminder' => '♧'];
+    $typeIcons = ['event' => '◷', 'reminder' => '♧'];
 @endphp
 <section class="overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-sm">
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-5 sm:px-7">
@@ -41,29 +41,46 @@
                             @foreach ($timelineSchedulesByDay->get($day->toDateString(), []) as $item)
                                 @php($schedule = $item['schedule'])
                                 <article
-                                    class="group absolute z-10 overflow-hidden rounded-xl border {{ $item['height'] < 58 ? 'px-1 py-0' : 'p-1.5' }} {{ $typeColors[$schedule->type] }} {{ $schedule->is_completed ? 'opacity-60' : '' }}"
+                                    class="group absolute z-10 flex flex-col overflow-hidden rounded-xl border {{ $item['height'] < 58 ? 'px-1 py-0' : 'p-1.5' }} {{ $typeColors[$schedule->type] }} {{ $schedule->is_completed ? 'opacity-60' : '' }}"
                                     style="top: {{ $item['top'] }}px; height: {{ max(18, $item['height']) }}px; left: calc({{ 100 * $item['lane'] / $item['laneCount'] }}% + 4px); width: calc({{ 100 / $item['laneCount'] }}% - 8px);"
                                 >
                                     @if ($item['height'] >= 58)
                                         <div class="flex items-center justify-between gap-1">
-                                            <span class="grid size-5 shrink-0 place-items-center rounded-md bg-white/80 text-[11px] font-bold">{{ $typeIcons[$schedule->type] }}</span>
-                                            <button type="button" class="text-[10px] font-bold opacity-0 transition group-hover:opacity-100" @click="$dispatch('edit-schedule', {{ Illuminate\Support\Js::from($schedule) }})" aria-label="Edit {{ $schedule->title }}">···</button>
-                                        </div>
-                                        <h3 class="mt-1 break-words text-[10px] font-bold leading-tight sm:text-[11px]">{{ $schedule->title }}</h3>
-                                        <p class="mt-1 text-[9px] font-medium opacity-70">{{ substr($schedule->start_time, 0, 5) }}–{{ substr($schedule->end_time, 0, 5) }}</p>
-                                        @if ($item['height'] >= 100 && count($schedule->participants ?? []))
-                                            <div class="mt-1.5 flex -space-x-1.5">
-                                                @foreach (array_slice($schedule->participants, 0, 2) as $participant)
-                                                    <span title="{{ $participant }}" class="grid size-5 place-items-center rounded-full border border-white bg-white text-[8px] font-bold uppercase text-slate-600">{{ mb_substr($participant, 0, 1) }}</span>
-                                                @endforeach
-                                                @if (count($schedule->participants) > 2)
-                                                    <span class="grid size-5 place-items-center rounded-full border border-white bg-slate-200 text-[8px] font-bold text-slate-600">+{{ count($schedule->participants) - 2 }}</span>
+                                            <div class="flex items-center gap-1">
+                                                @if ($schedule->is_completed)
+                                                    <span role="img" aria-label="Selesai" class="grid size-5 shrink-0 place-items-center rounded-md bg-emerald-500 text-[11px] font-bold text-white">✓</span>
+                                                @endif
+                                                @if (isset($typeIcons[$schedule->type]))
+                                                    <span class="grid size-5 shrink-0 place-items-center rounded-md bg-white/80 text-[11px] font-bold">{{ $typeIcons[$schedule->type] }}</span>
                                                 @endif
                                             </div>
-                                        @endif
+                                            <button type="button" class="text-[10px] font-bold opacity-0 transition group-hover:opacity-100" @click="$dispatch('edit-schedule', {{ Illuminate\Support\Js::from($schedule) }})" aria-label="Edit {{ $schedule->title }}">···</button>
+                                        </div>
+                                        <div class="flex min-h-0 flex-1 flex-col justify-center">
+                                            <h3 class="mt-1 break-words text-[10px] font-bold leading-tight sm:text-[11px] {{ $schedule->is_completed ? 'line-through' : '' }}">{{ $schedule->title }}</h3>
+                                            <p class="mt-1 text-[9px] font-medium opacity-70">{{ substr($schedule->start_time, 0, 5) }}–{{ substr($schedule->end_time, 0, 5) }}</p>
+                                            @if ($item['height'] >= 100 && filled($schedule->notes))
+                                                <p class="mt-1.5 line-clamp-3 whitespace-pre-line break-words rounded-lg bg-white/70 px-1.5 py-1 text-[9px] leading-snug opacity-80">{{ $schedule->notes }}</p>
+                                            @endif
+                                            @if ($item['height'] >= 100 && count($schedule->participants ?? []))
+                                                <div class="mt-1.5 flex -space-x-1.5">
+                                                    @foreach (array_slice($schedule->participants, 0, 2) as $participant)
+                                                        <span title="{{ $participant }}" class="grid size-5 place-items-center rounded-full border border-white bg-white text-[8px] font-bold uppercase text-slate-600">{{ mb_substr($participant, 0, 1) }}</span>
+                                                    @endforeach
+                                                    @if (count($schedule->participants) > 2)
+                                                        <span class="grid size-5 place-items-center rounded-full border border-white bg-slate-200 text-[8px] font-bold text-slate-600">+{{ count($schedule->participants) - 2 }}</span>
+                                                    @endif
+                                            </div>
+                                            @endif
+                                        </div>
                                     @else
                                         <button type="button" class="flex h-full w-full min-w-0 flex-col items-start justify-center overflow-hidden text-left leading-none" title="{{ $schedule->title }} · {{ substr($schedule->start_time, 0, 5) }}–{{ substr($schedule->end_time, 0, 5) }}" @click="$dispatch('edit-schedule', {{ Illuminate\Support\Js::from($schedule) }})">
-                                            <span class="w-full truncate text-[8px] font-bold leading-none">{{ $schedule->title }}</span>
+                                            <span class="flex w-full min-w-0 items-center gap-1 text-[8px] font-bold leading-none">
+                                                @if ($schedule->is_completed)
+                                                    <span role="img" aria-label="Selesai" class="shrink-0 rounded-full bg-emerald-500 px-0.5 py-px text-white">✓</span>
+                                                @endif
+                                                <span class="min-w-0 flex-1 truncate {{ $schedule->is_completed ? 'line-through' : '' }}">{{ $schedule->title }}</span>
+                                            </span>
                                             <span class="text-[7px] font-medium leading-none opacity-70">{{ substr($schedule->start_time, 0, 5) }}–{{ substr($schedule->end_time, 0, 5) }}</span>
                                         </button>
                                     @endif
