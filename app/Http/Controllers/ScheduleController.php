@@ -7,6 +7,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -54,6 +55,11 @@ class ScheduleController extends Controller
 
         $days = collect(range(0, 6))->map(fn (int $offset) => $weekStart->copy()->addDays($offset));
         $hours = collect(range(0, 23));
+        $timelineSchedulesByDay = $days->mapWithKeys(fn (Carbon $day) => [
+            $day->toDateString() => $this->layoutTimelineSchedules(
+                $weekSchedules->filter(fn (Schedule $schedule) => $schedule->date->isSameDay($day))->sortBy('start_time')->values(),
+            ),
+        ]);
         $agendaSchedules = $weekSchedules->filter(fn (Schedule $schedule) => $schedule->date->isSameDay($selectedDate))->values();
 
         return view('schedules.index', [
@@ -61,6 +67,7 @@ class ScheduleController extends Controller
             'weekStart' => $weekStart,
             'days' => $days,
             'hours' => $hours,
+            'timelineSchedulesByDay' => $timelineSchedulesByDay,
             'agendaSchedules' => $agendaSchedules,
             'weekSchedules' => $weekSchedules,
             'calendarMarkers' => $calendarMarkers,
@@ -145,5 +152,81 @@ class ScheduleController extends Controller
         $validated['participants'] = array_values(array_filter($validated['participants'] ?? []));
 
         return $validated;
+    }
+
+    /**
+     * @return array<int, array{schedule: Schedule, top: float, height: float, lane: int, laneCount: int}>
+     */
+    private function layoutTimelineSchedules(Collection $schedules): array
+    {
+        $events = $schedules->map(function (Schedule $schedule): array {
+            $start = ((int) substr($schedule->start_time, 0, 2) * 60) + (int) substr($schedule->start_time, 3, 2);
+            $end = ((int) substr($schedule->end_time, 0, 2) * 60) + (int) substr($schedule->end_time, 3, 2);
+
+            return [
+                'schedule' => $schedule,
+                'start' => $start,
+                'end' => $end,
+                'laneEnd' => max($end, $start + 15),
+            ];
+        })->all();
+
+        $clusters = [];
+        $cluster = [];
+        $clusterEnd = 0;
+
+        foreach ($events as $event) {
+            if ($cluster && $event['start'] >= $clusterEnd) {
+                $clusters[] = $cluster;
+                $cluster = [];
+                $clusterEnd = 0;
+            }
+
+            $cluster[] = $event;
+            $clusterEnd = max($clusterEnd, $event['laneEnd']);
+        }
+
+        if ($cluster) {
+            $clusters[] = $cluster;
+        }
+
+        $layout = [];
+
+        foreach ($clusters as $cluster) {
+            $laneEnds = [];
+
+            foreach ($cluster as &$event) {
+                $lane = null;
+
+                foreach ($laneEnds as $laneIndex => $laneEnd) {
+                    if ($laneEnd <= $event['start']) {
+                        $lane = $laneIndex;
+                        break;
+                    }
+                }
+
+                if ($lane === null) {
+                    $lane = count($laneEnds);
+                }
+
+                $laneEnds[$lane] = $event['laneEnd'];
+                $event['lane'] = $lane;
+            }
+            unset($event);
+
+            $laneCount = count($laneEnds);
+
+            foreach ($cluster as $event) {
+                $layout[] = [
+                    'schedule' => $event['schedule'],
+                    'top' => round($event['start'] / 60 * 68, 2),
+                    'height' => round(($event['end'] - $event['start']) / 60 * 68, 2),
+                    'lane' => $event['lane'],
+                    'laneCount' => $laneCount,
+                ];
+            }
+        }
+
+        return $layout;
     }
 }

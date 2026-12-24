@@ -49,6 +49,45 @@ class ScheduleTest extends TestCase
             ->assertSee('11 PM');
     }
 
+    public function test_timeline_card_height_matches_schedule_duration(): void
+    {
+        Schedule::create([
+            'title' => 'Long meeting',
+            'type' => 'event',
+            'date' => '2026-12-24',
+            'start_time' => '13:00',
+            'end_time' => '17:00',
+        ]);
+
+        $this->get('/?date=2026-12-24')
+            ->assertOk()
+            ->assertSee('top: 884px; height: 272px;', false)
+            ->assertSee('13:00–17:00');
+    }
+
+    public function test_short_timeline_cards_show_the_time_range_for_each_schedule_type(): void
+    {
+        foreach ([
+            ['Short task', 'todo', '09:38', '10:00'],
+            ['Short event', 'event', '10:38', '11:00'],
+            ['Short reminder', 'reminder', '11:38', '12:00'],
+        ] as [$title, $type, $start, $end]) {
+            Schedule::create([
+                'title' => $title,
+                'type' => $type,
+                'date' => '2026-12-24',
+                'start_time' => $start,
+                'end_time' => $end,
+            ]);
+        }
+
+        $this->get('/?date=2026-12-24')
+            ->assertOk()
+            ->assertSee('09:38–10:00')
+            ->assertSee('10:38–11:00')
+            ->assertSee('11:38–12:00');
+    }
+
     public function test_schedule_can_be_created_with_participants(): void
     {
         $this->post('/schedules', [

@@ -27,23 +27,31 @@
                 @endforeach
             </div>
             <div class="px-3 pb-4 sm:px-5">
-                @foreach ($hours as $hour)
-                    <div class="grid min-h-[68px] grid-cols-[52px_repeat(7,minmax(0,1fr))] border-b border-slate-100/90">
-                        <div class="pt-1 pr-2 text-[10px] font-medium text-slate-400">{{ $hour % 12 ?: 12 }} {{ $hour >= 12 ? 'PM' : 'AM' }}</div>
-                        @foreach ($days as $day)
-                            @php
-                                $slotSchedules = $weekSchedules->filter(fn ($schedule) => $schedule->date->isSameDay($day) && (int) substr($schedule->start_time, 0, 2) === $hour);
-                            @endphp
-                            <div class="min-w-0 border-l border-slate-100 px-1 py-1">
-                                @foreach ($slotSchedules as $schedule)
-                                    <article class="group mb-1 rounded-xl border p-2 {{ $typeColors[$schedule->type] }} {{ $schedule->is_completed ? 'opacity-60' : '' }}">
+                <div class="grid grid-cols-[52px_repeat(7,minmax(0,1fr))]">
+                    <div>
+                        @foreach ($hours as $hour)
+                            <div class="h-[68px] border-b border-transparent pr-2 text-[10px] font-medium leading-none text-slate-400">{{ $hour % 12 ?: 12 }} {{ $hour >= 12 ? 'PM' : 'AM' }}</div>
+                        @endforeach
+                    </div>
+                    @foreach ($days as $day)
+                        <div class="relative border-l border-slate-100">
+                            @foreach ($hours as $hour)
+                                <div class="h-[68px] border-b border-slate-100/90"></div>
+                            @endforeach
+                            @foreach ($timelineSchedulesByDay->get($day->toDateString(), []) as $item)
+                                @php($schedule = $item['schedule'])
+                                <article
+                                    class="group absolute z-10 overflow-hidden rounded-xl border {{ $item['height'] < 58 ? 'px-1 py-0' : 'p-1.5' }} {{ $typeColors[$schedule->type] }} {{ $schedule->is_completed ? 'opacity-60' : '' }}"
+                                    style="top: {{ $item['top'] }}px; height: {{ max(18, $item['height']) }}px; left: calc({{ 100 * $item['lane'] / $item['laneCount'] }}% + 4px); width: calc({{ 100 / $item['laneCount'] }}% - 8px);"
+                                >
+                                    @if ($item['height'] >= 58)
                                         <div class="flex items-center justify-between gap-1">
                                             <span class="grid size-5 shrink-0 place-items-center rounded-md bg-white/80 text-[11px] font-bold">{{ $typeIcons[$schedule->type] }}</span>
                                             <button type="button" class="text-[10px] font-bold opacity-0 transition group-hover:opacity-100" @click="$dispatch('edit-schedule', {{ Illuminate\Support\Js::from($schedule) }})" aria-label="Edit {{ $schedule->title }}">···</button>
                                         </div>
                                         <h3 class="mt-1 break-words text-[10px] font-bold leading-tight sm:text-[11px]">{{ $schedule->title }}</h3>
                                         <p class="mt-1 text-[9px] font-medium opacity-70">{{ substr($schedule->start_time, 0, 5) }}–{{ substr($schedule->end_time, 0, 5) }}</p>
-                                        @if (count($schedule->participants ?? []))
+                                        @if ($item['height'] >= 100 && count($schedule->participants ?? []))
                                             <div class="mt-1.5 flex -space-x-1.5">
                                                 @foreach (array_slice($schedule->participants, 0, 2) as $participant)
                                                     <span title="{{ $participant }}" class="grid size-5 place-items-center rounded-full border border-white bg-white text-[8px] font-bold uppercase text-slate-600">{{ mb_substr($participant, 0, 1) }}</span>
@@ -53,12 +61,17 @@
                                                 @endif
                                             </div>
                                         @endif
-                                    </article>
-                                @endforeach
-                            </div>
-                        @endforeach
-                    </div>
-                @endforeach
+                                    @else
+                                        <button type="button" class="flex h-full w-full min-w-0 flex-col items-start justify-center overflow-hidden text-left leading-none" title="{{ $schedule->title }} · {{ substr($schedule->start_time, 0, 5) }}–{{ substr($schedule->end_time, 0, 5) }}" @click="$dispatch('edit-schedule', {{ Illuminate\Support\Js::from($schedule) }})">
+                                            <span class="w-full truncate text-[8px] font-bold leading-none">{{ $schedule->title }}</span>
+                                            <span class="text-[7px] font-medium leading-none opacity-70">{{ substr($schedule->start_time, 0, 5) }}–{{ substr($schedule->end_time, 0, 5) }}</span>
+                                        </button>
+                                    @endif
+                                </article>
+                            @endforeach
+                        </div>
+                    @endforeach
+                </div>
             </div>
         </div>
     </div>
