@@ -2,7 +2,7 @@
 
 @section('content')
 <main x-data="{}" class="mx-auto min-h-screen max-w-[1600px] px-4 pb-28 pt-5 sm:px-6 lg:px-10 lg:py-8">
-    <div class="mx-auto max-w-[1440px]">
+    <div id="schedule-content" class="mx-auto max-w-[1440px]">
         @include('components.navbar')
 
         @if (session('status'))

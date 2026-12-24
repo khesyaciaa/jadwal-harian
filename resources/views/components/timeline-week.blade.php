@@ -10,8 +10,8 @@
             <h2 class="mt-1 font-display text-xl font-bold text-slate-900">{{ $weekStart->translatedFormat('d M') }} <span class="font-medium text-slate-300">—</span> {{ $weekStart->copy()->endOfWeek(Carbon\Carbon::SATURDAY)->translatedFormat('d M Y') }}</h2>
         </div>
         <div class="flex items-center gap-3">
-            <a href="{{ route('schedules.index', ['date' => $selectedDate->toDateString(), 'view' => 'week', 'type' => $filters['type'], 'sort' => $filters['sort'], 'direction' => $filters['direction']]) }}" class="rounded-xl px-3 py-2 text-xs font-semibold {{ $filters['view'] === 'week' ? 'bg-violet-50 text-violet-700' : 'text-slate-400 hover:text-slate-700' }}">Minggu</a>
-            <a href="{{ route('schedules.index', ['date' => $selectedDate->toDateString(), 'view' => 'month', 'type' => $filters['type'], 'sort' => $filters['sort'], 'direction' => $filters['direction']]) }}" class="rounded-xl px-3 py-2 text-xs font-semibold {{ $filters['view'] === 'month' ? 'bg-violet-50 text-violet-700' : 'text-slate-400 hover:text-slate-700' }}">Bulan</a>
+            <a data-calendar-navigation href="{{ route('schedules.index', ['date' => $selectedDate->toDateString(), 'view' => 'week', 'type' => $filters['type'], 'sort' => $filters['sort'], 'direction' => $filters['direction']]) }}" class="rounded-xl px-3 py-2 text-xs font-semibold {{ $filters['view'] === 'week' ? 'bg-violet-50 text-violet-700' : 'text-slate-400 hover:text-slate-700' }}">Minggu</a>
+            <a data-calendar-navigation href="{{ route('schedules.index', ['date' => $selectedDate->toDateString(), 'view' => 'month', 'type' => $filters['type'], 'sort' => $filters['sort'], 'direction' => $filters['direction']]) }}" class="rounded-xl px-3 py-2 text-xs font-semibold {{ $filters['view'] === 'month' ? 'bg-violet-50 text-violet-700' : 'text-slate-400 hover:text-slate-700' }}">Bulan</a>
             <button type="button" @click="$dispatch('open-schedule', { date: '{{ $selectedDate->toDateString() }}' })" class="hidden rounded-xl bg-slate-900 px-3.5 py-2.5 text-xs font-semibold text-white transition hover:bg-violet-700 sm:inline-flex">+ Tambah</button>
         </div>
     </div>
@@ -21,7 +21,7 @@
             <div class="grid grid-cols-[52px_repeat(7,minmax(0,1fr))] border-b border-slate-100 bg-white px-3 py-3 sm:px-5">
                 <span></span>
                 @foreach ($days as $day)
-                    <a href="{{ route('schedules.index', ['date' => $day->toDateString(), 'view' => $filters['view'], 'type' => $filters['type'], 'sort' => $filters['sort'], 'direction' => $filters['direction']]) }}" class="mx-auto flex min-w-14 flex-col items-center gap-1 rounded-2xl px-2 py-1.5 transition {{ $day->isSameDay($selectedDate) ? 'bg-slate-900 text-white shadow-md shadow-slate-300' : 'text-slate-400 hover:bg-slate-50' }}">
+                    <a data-calendar-navigation href="{{ route('schedules.index', ['date' => $day->toDateString(), 'view' => $filters['view'], 'type' => $filters['type'], 'sort' => $filters['sort'], 'direction' => $filters['direction']]) }}" class="mx-auto flex min-w-14 flex-col items-center gap-1 rounded-2xl px-2 py-1.5 transition {{ $day->isSameDay($selectedDate) ? 'bg-slate-900 text-white shadow-md shadow-slate-300' : 'text-slate-400 hover:bg-slate-50' }}">
                         <span class="text-[10px] font-bold uppercase tracking-wide">{{ $day->translatedFormat('D') }}</span>
                         <span class="text-sm font-bold {{ $day->isSameDay($selectedDate) ? 'text-white' : 'text-slate-800' }}">{{ $day->format('d') }}</span>
                     </a>

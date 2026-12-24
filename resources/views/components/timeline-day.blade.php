@@ -17,11 +17,11 @@
             <p class="mt-0.5 text-[11px] text-slate-400">{{ count($dayItems) }} jadwal</p>
         </div>
         <nav class="flex shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1" aria-label="Pilih hari">
-            <a href="{{ route('schedules.index', array_merge($navigationQuery, ['date' => $previousDate->toDateString()])) }}" class="grid size-9 place-items-center rounded-lg text-slate-500 transition hover:bg-white hover:text-violet-700" aria-label="Hari sebelumnya">
+            <a data-calendar-navigation href="{{ route('schedules.index', array_merge($navigationQuery, ['date' => $previousDate->toDateString()])) }}" class="grid size-9 place-items-center rounded-lg text-slate-500 transition hover:bg-white hover:text-violet-700" aria-label="Hari sebelumnya">
                 <svg viewBox="0 0 20 20" class="size-4" fill="none" aria-hidden="true"><path d="m12.5 4.5-5 5.5 5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </a>
-            <a href="{{ route('schedules.index', array_merge($navigationQuery, ['date' => now()->toDateString()])) }}" class="rounded-lg px-2 py-2 text-[11px] font-bold text-slate-600 transition hover:bg-white hover:text-violet-700">Hari ini</a>
-            <a href="{{ route('schedules.index', array_merge($navigationQuery, ['date' => $nextDate->toDateString()])) }}" class="grid size-9 place-items-center rounded-lg text-slate-500 transition hover:bg-white hover:text-violet-700" aria-label="Hari berikutnya">
+            <a data-calendar-navigation href="{{ route('schedules.index', array_merge($navigationQuery, ['date' => now()->toDateString()])) }}" class="rounded-lg px-2 py-2 text-[11px] font-bold text-slate-600 transition hover:bg-white hover:text-violet-700">Hari ini</a>
+            <a data-calendar-navigation href="{{ route('schedules.index', array_merge($navigationQuery, ['date' => $nextDate->toDateString()])) }}" class="grid size-9 place-items-center rounded-lg text-slate-500 transition hover:bg-white hover:text-violet-700" aria-label="Hari berikutnya">
                 <svg viewBox="0 0 20 20" class="size-4" fill="none" aria-hidden="true"><path d="m7.5 4.5 5 5.5-5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </a>
         </nav>

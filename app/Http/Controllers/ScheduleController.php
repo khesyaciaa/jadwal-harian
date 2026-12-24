@@ -28,7 +28,10 @@ class ScheduleController extends Controller
         $weekStart = $selectedDate->copy()->startOfWeek(Carbon::SUNDAY);
         $weekEnd = $weekStart->copy()->endOfWeek(Carbon::SATURDAY);
         $monthStart = $selectedDate->copy()->startOfMonth();
-        $monthEnd = $selectedDate->copy()->endOfMonth();
+        $calendarMonth = $monthStart->copy();
+        $calendarGridStart = $calendarMonth->copy()->startOfWeek(Carbon::SUNDAY);
+        $calendarGridDays = collect(range(0, 41))
+            ->map(fn (int $offset) => $calendarGridStart->copy()->addDays($offset));
         $sort = $filters['sort'] ?? 'start_time';
         $direction = $filters['direction'] ?? 'asc';
 
@@ -42,8 +45,8 @@ class ScheduleController extends Controller
             ->orderBy('start_time')
             ->get();
 
-        $calendarStart = ($filters['view'] ?? 'month') === 'week' ? $weekStart : $monthStart;
-        $calendarEnd = ($filters['view'] ?? 'month') === 'week' ? $weekEnd : $monthEnd;
+        $calendarStart = ($filters['view'] ?? 'month') === 'week' ? $weekStart : $calendarGridStart;
+        $calendarEnd = ($filters['view'] ?? 'month') === 'week' ? $weekEnd : $calendarGridDays->last();
         $monthSchedules = $applyType(Schedule::query())
             ->whereBetween('date', [$calendarStart->toDateString(), $calendarEnd->toDateString()])
             ->orderBy('start_time')
@@ -66,12 +69,13 @@ class ScheduleController extends Controller
             'selectedDate' => $selectedDate,
             'weekStart' => $weekStart,
             'days' => $days,
+            'calendarDays' => $calendarGridDays,
             'hours' => $hours,
             'timelineSchedulesByDay' => $timelineSchedulesByDay,
             'agendaSchedules' => $agendaSchedules,
             'weekSchedules' => $weekSchedules,
             'calendarMarkers' => $calendarMarkers,
-            'calendarMonth' => $selectedDate->copy()->startOfMonth(),
+            'calendarMonth' => $calendarMonth,
             'filters' => [
                 'type' => $filters['type'] ?? '',
                 'sort' => $sort,

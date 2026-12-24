@@ -1,5 +1,95 @@
 import './bootstrap';
 
+function navigateSchedulePage(url, updateHistory = true) {
+    const container = document.getElementById('schedule-content');
+
+    if (!container) {
+        window.location.assign(url);
+        return;
+    }
+
+    container.setAttribute('aria-busy', 'true');
+
+    fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then((response) => {
+            if (!response.ok) {
+                throw new Error(`Calendar navigation failed with status ${response.status}`);
+            }
+
+            return response.text();
+        })
+        .then((html) => {
+            const page = new DOMParser().parseFromString(html, 'text/html');
+            const replacement = page.getElementById('schedule-content');
+
+            if (!replacement) {
+                throw new Error('The schedule page content was not found in the response');
+            }
+
+            const scrollX = window.scrollX;
+            const scrollY = window.scrollY;
+
+            container.innerHTML = replacement.innerHTML;
+            container.setAttribute('aria-busy', 'false');
+            document.title = page.title;
+
+            if (updateHistory) {
+                window.history.pushState({ schedulePage: true }, '', url);
+            }
+
+            window.requestAnimationFrame(() => window.scrollTo(scrollX, scrollY));
+        })
+        .catch((error) => {
+            container.setAttribute('aria-busy', 'false');
+            console.error('Unable to update the schedule without reloading.', error);
+            window.location.assign(url);
+        });
+}
+
+document.addEventListener('click', (event) => {
+    const target = event.target;
+    const link = target instanceof Element ? target.closest('a[data-calendar-navigation]') : null;
+
+    if (
+        !link
+        || event.defaultPrevented
+        || event.button !== 0
+        || event.metaKey
+        || event.ctrlKey
+        || event.shiftKey
+        || event.altKey
+        || link.target
+        || link.hasAttribute('download')
+    ) {
+        return;
+    }
+
+    const destination = new URL(link.href, window.location.href);
+
+    if (destination.origin !== window.location.origin || destination.pathname !== window.location.pathname) {
+        return;
+    }
+
+    event.preventDefault();
+    navigateSchedulePage(destination.href);
+});
+
+document.addEventListener('submit', (event) => {
+    const form = event.target;
+
+    if (!(form instanceof HTMLFormElement) || !form.matches('form[data-calendar-navigation]')) {
+        return;
+    }
+
+    event.preventDefault();
+
+    const destination = new URL(form.action, window.location.href);
+    destination.search = new URLSearchParams(new FormData(form)).toString();
+    navigateSchedulePage(destination.href);
+});
+
+window.addEventListener('popstate', () => navigateSchedulePage(window.location.href, false));
+
 window.noteEditor = function noteEditor() {
     return {
         sync() {

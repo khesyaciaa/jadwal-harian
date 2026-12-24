@@ -54,6 +54,16 @@ class ScheduleTest extends TestCase
             ->assertSee('date=2027-12-31', false);
     }
 
+    public function test_month_calendar_shows_six_weeks_with_muted_adjacent_month_dates(): void
+    {
+        $this->get('/?date=2026-12-24&view=month')
+            ->assertOk()
+            ->assertSee('data-calendar-date="2026-11-29" data-calendar-outside-month="true"', false)
+            ->assertSee('data-calendar-date="2027-01-09" data-calendar-outside-month="true"', false)
+            ->assertSee('data-calendar-date="2026-12-24" data-calendar-outside-month="false"', false)
+            ->assertSee('data-calendar-navigation', false);
+    }
+
     public function test_week_timeline_covers_midnight_through_eleven_pm(): void
     {
         $this->get('/?date=2026-12-24')
