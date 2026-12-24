@@ -1,0 +1,71 @@
+@php
+    $typeColors = ['todo' => 'border-emerald-200 bg-emerald-50 text-emerald-900', 'event' => 'border-orange-200 bg-orange-50 text-orange-950', 'reminder' => 'border-sky-200 bg-sky-50 text-sky-950'];
+    $typeIcons = ['todo' => '✓', 'event' => '◷', 'reminder' => '♧'];
+@endphp
+<section class="overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-5 sm:px-7">
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-[.16em] text-slate-400">Rencana minggu ini</p>
+            <h2 class="mt-1 font-display text-xl font-bold text-slate-900">{{ $weekStart->translatedFormat('d M') }} <span class="font-medium text-slate-300">—</span> {{ $weekStart->copy()->endOfWeek(Carbon\Carbon::SATURDAY)->translatedFormat('d M Y') }}</h2>
+        </div>
+        <div class="flex items-center gap-3">
+            <a href="{{ route('schedules.index', ['date' => $selectedDate->toDateString(), 'view' => 'week', 'type' => $filters['type'], 'sort' => $filters['sort'], 'direction' => $filters['direction']]) }}" class="rounded-xl px-3 py-2 text-xs font-semibold {{ $filters['view'] === 'week' ? 'bg-violet-50 text-violet-700' : 'text-slate-400 hover:text-slate-700' }}">Minggu</a>
+            <a href="{{ route('schedules.index', ['date' => $selectedDate->toDateString(), 'view' => 'month', 'type' => $filters['type'], 'sort' => $filters['sort'], 'direction' => $filters['direction']]) }}" class="rounded-xl px-3 py-2 text-xs font-semibold {{ $filters['view'] === 'month' ? 'bg-violet-50 text-violet-700' : 'text-slate-400 hover:text-slate-700' }}">Bulan</a>
+            <button type="button" @click="$dispatch('open-schedule', { date: '{{ $selectedDate->toDateString() }}' })" class="hidden rounded-xl bg-slate-900 px-3.5 py-2.5 text-xs font-semibold text-white transition hover:bg-violet-700 sm:inline-flex">+ Tambah</button>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto">
+        <div class="min-w-[760px]">
+            <div class="grid grid-cols-[52px_repeat(7,minmax(0,1fr))] border-b border-slate-100 bg-white px-3 py-3 sm:px-5">
+                <span></span>
+                @foreach ($days as $day)
+                    <a href="{{ route('schedules.index', ['date' => $day->toDateString(), 'view' => $filters['view'], 'type' => $filters['type'], 'sort' => $filters['sort'], 'direction' => $filters['direction']]) }}" class="mx-auto flex min-w-14 flex-col items-center gap-1 rounded-2xl px-2 py-1.5 transition {{ $day->isSameDay($selectedDate) ? 'bg-slate-900 text-white shadow-md shadow-slate-300' : 'text-slate-400 hover:bg-slate-50' }}">
+                        <span class="text-[10px] font-bold uppercase tracking-wide">{{ $day->translatedFormat('D') }}</span>
+                        <span class="text-sm font-bold {{ $day->isSameDay($selectedDate) ? 'text-white' : 'text-slate-800' }}">{{ $day->format('d') }}</span>
+                    </a>
+                @endforeach
+            </div>
+            <div class="px-3 pb-4 sm:px-5">
+                @foreach ($hours as $hour)
+                    <div class="grid min-h-[68px] grid-cols-[52px_repeat(7,minmax(0,1fr))] border-b border-slate-100/90">
+                        <div class="pt-1 pr-2 text-[10px] font-medium text-slate-400">{{ $hour % 12 ?: 12 }} {{ $hour >= 12 ? 'PM' : 'AM' }}</div>
+                        @foreach ($days as $day)
+                            @php
+                                $slotSchedules = $weekSchedules->filter(fn ($schedule) => $schedule->date->isSameDay($day) && (int) substr($schedule->start_time, 0, 2) === $hour);
+                            @endphp
+                            <div class="min-w-0 border-l border-slate-100 px-1 py-1">
+                                @foreach ($slotSchedules as $schedule)
+                                    <article class="group mb-1 rounded-xl border p-2 {{ $typeColors[$schedule->type] }} {{ $schedule->is_completed ? 'opacity-60' : '' }}">
+                                        <div class="flex items-center justify-between gap-1">
+                                            <span class="grid size-5 shrink-0 place-items-center rounded-md bg-white/80 text-[11px] font-bold">{{ $typeIcons[$schedule->type] }}</span>
+                                            <button type="button" class="text-[10px] font-bold opacity-0 transition group-hover:opacity-100" @click="$dispatch('edit-schedule', {{ Illuminate\Support\Js::from($schedule) }})" aria-label="Edit {{ $schedule->title }}">···</button>
+                                        </div>
+                                        <h3 class="mt-1 break-words text-[10px] font-bold leading-tight sm:text-[11px]">{{ $schedule->title }}</h3>
+                                        <p class="mt-1 text-[9px] font-medium opacity-70">{{ substr($schedule->start_time, 0, 5) }}–{{ substr($schedule->end_time, 0, 5) }}</p>
+                                        @if (count($schedule->participants ?? []))
+                                            <div class="mt-1.5 flex -space-x-1.5">
+                                                @foreach (array_slice($schedule->participants, 0, 2) as $participant)
+                                                    <span title="{{ $participant }}" class="grid size-5 place-items-center rounded-full border border-white bg-white text-[8px] font-bold uppercase text-slate-600">{{ mb_substr($participant, 0, 1) }}</span>
+                                                @endforeach
+                                                @if (count($schedule->participants) > 2)
+                                                    <span class="grid size-5 place-items-center rounded-full border border-white bg-slate-200 text-[8px] font-bold text-slate-600">+{{ count($schedule->participants) - 2 }}</span>
+                                                @endif
+                                            </div>
+                                        @endif
+                                    </article>
+                                @endforeach
+                            </div>
+                        @endforeach
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-100 px-5 py-4 sm:px-7">
+        @foreach (['todo' => ['To Do', 'bg-emerald-400'], 'event' => ['Event', 'bg-orange-400'], 'reminder' => ['Reminder', 'bg-sky-400']] as $type => [$label, $dot])
+            <span class="inline-flex items-center gap-2 text-xs font-medium text-slate-500"><span class="size-2 rounded-full {{ $dot }}"></span>{{ $label }}</span>
+        @endforeach
+        <span class="ml-auto text-[11px] text-slate-400">{{ $weekSchedules->count() }} jadwal</span>
+    </div>
+</section>

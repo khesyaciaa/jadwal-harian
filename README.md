@@ -7,6 +7,19 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Jadwal harian Daylight
+
+Aplikasi kalender dan agenda berbasis Laravel Blade, Tailwind CSS, dan Alpine.js. Fitur mencakup kalender bulanan, daftar tugas harian, timeline mingguan, filter tipe, pengurutan, serta CRUD dan checklist jadwal.
+
+### Menjalankan aplikasi
+
+1. Salin `.env.example` menjadi `.env`, lalu atur koneksi database.
+2. Jalankan `php artisan key:generate`.
+3. Jalankan `php artisan migrate --seed` untuk membuat tabel dan data contoh.
+4. Jalankan `npm install`, `npm run dev`, dan `php artisan serve`.
+
+Jalankan `php artisan test` dan `npm run build` untuk pemeriksaan.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
